@@ -1,6 +1,6 @@
 # Smart Krishi
 
-Smart Krishi is split into an independently runnable FastAPI backend and a Flutter client. The Flutter feature modules retain offline crop guides and on-device disease classification; authentication, marketplace, reviews, seller analytics, disease-history sync, weather access, and agriculture news use the API.
+Smart Krishi is split into an independently runnable FastAPI backend and a Flutter client. Crop guidance and disease treatment guidance work offline; plant disease image classification runs through the backend API. Authentication, marketplace, reviews, seller analytics, disease-history sync, weather access, and agriculture news also use the API.
 
 ## Project layout
 
@@ -14,12 +14,13 @@ backend/
     schemas/          Request/response validation
     services/         Auth, marketplace, and payment logic
   tests/
+  trained_model/     ONNX plant disease model and class labels
   main.py
   requirements.txt
 frontend/
   lib/core/           App configuration, API client, local storage, routing
   lib/features/       Feature-first screens, repositories, and models
-  assets/             Offline farm guides and on-device disease model
+  assets/             Offline farm guides, branding, and animations
   pubspec.yaml
 ```
 
@@ -70,6 +71,14 @@ flutter pub get
 flutter run -d chrome
 ```
 
+For a local run, copy the public client configuration template if needed:
+
+```bash
+cp .env.example .env.client
+```
+
+`.env.client` is ignored by Git and must contain public settings only. Never put secrets in Flutter client configuration.
+
 The client uses the following default API addresses:
 
 - Android emulator: `http://10.0.2.2:8000`
@@ -103,6 +112,6 @@ The backend is additive to the existing Supabase schema. The existing `seller_re
 - Marketplace products, orders, reviews, and seller analytics are API-backed. Product photos are uploaded to the backend.
 - The marketplace supports case-insensitive partial search across product and seller/shop names, category filters, and combined minimum/maximum price filters.
 - Phone OTP is delivered by the backend provider; local development codes are logged only on the backend.
-- The disease model still runs on-device. Scan metadata is saved locally and synced when an authenticated API is available.
+- Disease images are sent to the backend `/api/v1/disease/scans/predict` endpoint, which runs the ONNX model stored under `backend/trained_model/`. Scan metadata is saved locally and synced when an authenticated API is available.
 - Crop-advisor guides and disease treatment guidance remain bundled/offline. The backend fetches allow-listed RSS feeds so web clients do not depend on third-party CORS behavior.
 - Flutter's local SQLite remains for offline profile/scan/cache behavior. It is not a second source of truth for newly published marketplace listings or paid orders.

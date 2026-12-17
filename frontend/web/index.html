@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Smart agriculture advice and plant disease screening for Nepali farmers.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="krishi_smart">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Smart Krishi</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.min.js"></script>
+  <script>
+    window.krishiPlantDiseaseInference = async (modelUrl, weightsUrl, input) => {
+      window.krishiPlantDiseaseSession ??=
+        await ort.InferenceSession.create(modelUrl, {
+          executionProviders: ['wasm'],
+          externalData: [{
+            path: 'mobilenetv3_small.onnx.data',
+            data: weightsUrl
+          }]
+        });
+      const session = window.krishiPlantDiseaseSession;
+      const tensor = new ort.Tensor('float32', input, [1, 3, 224, 224]);
+      const outputs = await session.run({
+        [session.inputNames[0]]: tensor
+      });
+      return JSON.stringify(Array.from(outputs[session.outputNames[0]].data));
+    };
+  </script>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
